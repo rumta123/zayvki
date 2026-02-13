@@ -1,0 +1,34 @@
+// src/utils/api.js
+export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+import Cookies from "js-cookie";
+
+export async function apiRequest(url, method = "GET", body = null) {
+  // Пробуем получить токен из cookies или localStorage
+  let token = Cookies.get("token");
+  if (!token) {
+    token = localStorage.getItem("token");
+  }
+
+  const options = {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    credentials: "include",
+  };
+
+  if (body) {
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(`${API_URL}${url}`, options);
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(errorText || `Ошибка ${response.status}`);
+  }
+
+  return await response.json();
+}
+
